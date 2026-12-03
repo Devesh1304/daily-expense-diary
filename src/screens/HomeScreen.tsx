@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +8,7 @@ import { ThemeMode, useTheme } from '../theme/ThemeContext';
 import { formatINR } from '../utils/currency';
 import { getDateRange, isWithinRange, formatDisplayDate } from '../utils/dateRanges';
 import MonthlyBarChart from '../components/MonthlyBarChart';
+import AppLockSettings from '../components/AppLockSettings';
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -27,6 +28,7 @@ export default function HomeScreen({ navigation }: any) {
   const { transactions } = useTransactions();
   const { palette: c, mode, setMode } = useTheme();
   const styles = useMemo(() => makeStyles(c), [c]);
+  const [showLock, setShowLock] = useState(false);
 
   const { cashBalance, monthCredit, monthDebit, recentTxns } = useMemo(() => {
     const credit = transactions.filter((t) => t.direction === 'credit').reduce((s, t) => s + t.amount, 0);
@@ -75,6 +77,14 @@ export default function HomeScreen({ navigation }: any) {
                 );
               })}
             </View>
+            <TouchableOpacity
+              onPress={() => setShowLock(true)}
+              style={styles.logoutButton}
+              accessibilityRole="button"
+              accessibilityLabel="App lock settings"
+            >
+              <Ionicons name="lock-closed-outline" size={20} color={c.textSecondary} />
+            </TouchableOpacity>
             <TouchableOpacity onPress={signOut} style={styles.logoutButton}>
               <Ionicons name="log-out-outline" size={22} color={c.textSecondary} />
             </TouchableOpacity>
@@ -158,6 +168,7 @@ export default function HomeScreen({ navigation }: any) {
           </View>
         )}
       </ScrollView>
+      <AppLockSettings visible={showLock} onClose={() => setShowLock(false)} />
     </SafeAreaView>
   );
 }

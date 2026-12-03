@@ -10,9 +10,12 @@ import AuthNavigator from './src/navigation/AuthNavigator';
 import MainTabs from './src/navigation/MainTabs';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { ToastProvider } from './src/context/ToastContext';
+import { AppLockProvider, useAppLock } from './src/context/AppLockContext';
+import LockScreen from './src/components/LockScreen';
 
 function Root() {
   const { user, authLoading } = useAuth();
+  const { locked } = useAppLock();
   const { palette: c, scheme } = useTheme();
 
   const navigationTheme = useMemo(() => {
@@ -39,15 +42,18 @@ function Root() {
   }
 
   return (
-    <NavigationContainer theme={navigationTheme}>
-      {user ? (
-        <TransactionsProvider>
-          <MainTabs />
-        </TransactionsProvider>
-      ) : (
-        <AuthNavigator />
-      )}
-    </NavigationContainer>
+    <View style={{ flex: 1 }}>
+      <NavigationContainer theme={navigationTheme}>
+        {user ? (
+          <TransactionsProvider>
+            <MainTabs />
+          </TransactionsProvider>
+        ) : (
+          <AuthNavigator />
+        )}
+      </NavigationContainer>
+      {user && locked && <LockScreen />}
+    </View>
   );
 }
 
@@ -63,8 +69,10 @@ export default function App() {
         <GestureHandlerRootView style={{ flex: 1 }}>
           <ToastProvider>
             <AuthProvider>
-              <Root />
-              <ThemedStatusBar />
+              <AppLockProvider>
+                <Root />
+                <ThemedStatusBar />
+              </AppLockProvider>
             </AuthProvider>
           </ToastProvider>
         </GestureHandlerRootView>
