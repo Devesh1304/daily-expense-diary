@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, View, ActivityIndicator } from 'react-native';
+import { View } from 'react-native';
+import LoadingScreen from './src/components/LoadingScreen';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -36,11 +37,7 @@ function Root() {
   }, [c, scheme]);
 
   if (authLoading) {
-    return (
-      <View style={[styles.loading, { backgroundColor: c.background }]}>
-        <ActivityIndicator size="large" color={c.primary} />
-      </View>
-    );
+    return <LoadingScreen />;
   }
 
   return (
@@ -83,10 +80,3 @@ export default function App() {
   );
 }
 
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

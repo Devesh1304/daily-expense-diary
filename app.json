@@ -8,7 +8,7 @@
     "splash": {
       "image": "./assets/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F5F7FA"
+      "backgroundColor": "#0E162A"
     },
     "userInterfaceStyle": "automatic",
     "scheme": "dailyexpensediary",
@@ -20,8 +20,8 @@
       "package": "com.dailyexpensediary.app",
       "versionCode": 3,
       "adaptiveIcon": {
-        "backgroundColor": "#EEF5F0",
-        "foregroundImage": "./assets/icon.png"
+        "backgroundColor": "#0E162A",
+        "foregroundImage": "./assets/adaptive-icon.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
@@ -46,7 +46,7 @@
           "image": "./assets/icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#F5F7FA"
+          "backgroundColor": "#0E162A"
         }
       ],
       "expo-sharing"
