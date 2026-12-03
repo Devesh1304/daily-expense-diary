@@ -142,6 +142,10 @@ export default function LoginScreen({ navigation }: any) {
             )}
           </TouchableOpacity>
 
+          <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} disabled={submitting} accessibilityRole="link">
+            <Text style={styles.link}>Forgot password?</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity onPress={() => navigation.navigate('Signup')} disabled={submitting}>
             <Text style={styles.link}>New here? <Text style={styles.linkBold}>Create an account</Text></Text>
           </TouchableOpacity>

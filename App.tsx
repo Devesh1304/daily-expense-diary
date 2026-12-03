@@ -4,7 +4,8 @@ import { StyleSheet, View, ActivityIndicator } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { AuthProvider, useAuth, needsEmailVerification } from './src/context/AuthContext';
+import VerifyEmailScreen from './src/screens/VerifyEmailScreen';
 import { TransactionsProvider } from './src/context/TransactionsContext';
 import AuthNavigator from './src/navigation/AuthNavigator';
 import MainTabs from './src/navigation/MainTabs';
@@ -15,6 +16,7 @@ import LockScreen from './src/components/LockScreen';
 
 function Root() {
   const { user, authLoading } = useAuth();
+  const needsVerify = needsEmailVerification(user);
   const { locked } = useAppLock();
   const { palette: c, scheme } = useTheme();
 
@@ -44,15 +46,15 @@ function Root() {
   return (
     <View style={{ flex: 1 }}>
       <NavigationContainer theme={navigationTheme}>
-        {user ? (
+        {user && !needsVerify && (
           <TransactionsProvider>
             <MainTabs />
           </TransactionsProvider>
-        ) : (
-          <AuthNavigator />
         )}
+        {!user && <AuthNavigator />}
       </NavigationContainer>
-      {user && locked && <LockScreen />}
+      {user && needsVerify && <VerifyEmailScreen />}
+      {user && !needsVerify && locked && <LockScreen />}
     </View>
   );
 }
