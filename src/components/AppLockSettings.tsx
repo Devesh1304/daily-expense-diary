@@ -21,6 +21,7 @@ import {
 import { Palette } from '../theme/colors';
 import { useTheme } from '../theme/ThemeContext';
 import PinPad from './PinPad';
+import DeleteAccountModal from './DeleteAccountModal';
 import StatusBanner from './StatusBanner';
 
 interface Props {
@@ -51,6 +52,7 @@ export default function AppLockSettings({ visible, onClose }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [pinSaved, setPinSaved] = useState(false);
   const busyRef = useRef(false);
+  const [showDelete, setShowDelete] = useState(false);
 
   useEffect(() => {
     if (visible) hasPin().then(setPinSaved);
@@ -195,7 +197,7 @@ export default function AppLockSettings({ visible, onClose }: Props) {
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.headerRow}>
-            <Text style={styles.title}>App lock</Text>
+            <Text style={styles.title}>Settings</Text>
             <TouchableOpacity onPress={close} style={styles.closeButton} accessibilityRole="button" accessibilityLabel="Close">
               <Ionicons name="close" size={20} color={c.textSecondary} />
             </TouchableOpacity>
@@ -261,6 +263,13 @@ export default function AppLockSettings({ visible, onClose }: Props) {
               </Text>
             </>
           )}
+
+          {!inPinFlow && (
+            <TouchableOpacity style={styles.dangerButton} onPress={() => setShowDelete(true)} accessibilityRole="button">
+              <Text style={styles.dangerText}>Delete my account</Text>
+            </TouchableOpacity>
+          )}
+          <DeleteAccountModal visible={showDelete} onClose={() => setShowDelete(false)} />
 
           {inPinFlow && (
             <>
@@ -335,5 +344,14 @@ function makeStyles(c: Palette) {
     prompt: { fontSize: 16, fontWeight: '600', color: c.text, textAlign: 'center', marginVertical: 16 },
     cancel: { marginTop: 20, alignItems: 'center', padding: 8 },
     cancelText: { color: c.textMuted, fontWeight: '600' },
+    dangerButton: {
+      marginTop: 24,
+      borderWidth: 1.5,
+      borderColor: c.debit,
+      borderRadius: 14,
+      paddingVertical: 12,
+      alignItems: 'center',
+    },
+    dangerText: { color: c.debit, fontWeight: '700' },
   });
 }

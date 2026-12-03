@@ -10,6 +10,7 @@ import {
   getDocs,
   serverTimestamp,
   Timestamp,
+  writeBatch,
 } from 'firebase/firestore';
 import { db } from './config';
 import { Direction, LedgerAccount, LedgerCategory, Transaction } from '../types';
@@ -136,6 +137,18 @@ export async function updateTransactionWithAccount(
     accountName: input.accountName.trim(),
     remarks: input.remarks ?? '',
   });
+}
+
+// Removes every entry and ledger account that belongs to the user. Used by account deletion.
+export async function deleteAllUserData(userId: string): Promise<void> {
+  for (const name of ['transactions', 'ledgerAccounts'] as const) {
+    const snap = await getDocs(query(collection(db, name), where('userId', '==', userId)));
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const batch = writeBatch(db);
+      snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+    }
+  }
 }
 
 // Real-time listener for every transaction belonging to a user.

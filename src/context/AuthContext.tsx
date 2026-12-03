@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import {
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
+  reauthenticateWithCredential,
   signInWithEmailAndPassword,
   signOut as fbSignOut,
   onAuthStateChanged,
@@ -10,6 +13,7 @@ import {
   User,
 } from 'firebase/auth';
 import { auth } from '../firebase/config';
+import { deleteAllUserData } from '../firebase/firestore';
 
 // Accounts created at or after this time must verify their email before using the app.
 // Accounts created earlier are not asked to verify, so existing users are not locked out.
@@ -35,6 +39,7 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   resendVerification: () => Promise<void>;
   refreshUser: () => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -79,6 +84,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await sendEmailVerification(auth.currentUser);
   }
 
+  // Permanently deletes the signed-in account and its data. Re-checks the password first,
+  // because Firebase only allows account deletion shortly after a sign-in.
+  // Data is removed before the login: if the login deletion then fails, the user can sign in
+  // and try again, and nothing is left behind that cannot be deleted.
+  async function deleteAccount(password: string) {
+    const current = auth.currentUser;
+    if (!current || !current.email) throw new Error('Not signed in');
+    await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, password));
+    await deleteAllUserData(current.uid);
+    await deleteUser(current);
+  }
+
   // Call after the user taps the link in the email, to pick up the new verified state.
   async function refreshUser() {
     if (!auth.currentUser) return;
@@ -87,7 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, authLoading, signUp, signIn, signOut, resendVerification, refreshUser }}>
+    <AuthContext.Provider
+      value={{ user, authLoading, signUp, signIn, signOut, resendVerification, refreshUser, deleteAccount }}
+    >
       {children}
     </AuthContext.Provider>
   );
