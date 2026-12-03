@@ -81,9 +81,9 @@ export default function HomeScreen({ navigation }: any) {
               onPress={() => setShowLock(true)}
               style={styles.logoutButton}
               accessibilityRole="button"
-              accessibilityLabel="App lock settings"
+              accessibilityLabel="Profile and settings"
             >
-              <Ionicons name="lock-closed-outline" size={20} color={c.textSecondary} />
+              <Ionicons name="person-circle-outline" size={22} color={c.textSecondary} />
             </TouchableOpacity>
             <TouchableOpacity onPress={signOut} style={styles.logoutButton}>
               <Ionicons name="log-out-outline" size={22} color={c.textSecondary} />
