@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// Each user can only read and write their own documents, and only well-formed data is accepted.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(data) {
+      return signedIn() && data.userId == request.auth.uid;
+    }
+
+    function validTransaction(d) {
+      return d.keys().hasOnly(['userId', 'direction', 'date', 'amount', 'accountId', 'accountName', 'remarks', 'createdAt'])
+        && d.userId is string
+        && d.direction in ['credit', 'debit']
+        && d.date is string && d.date.size() == 10
+        && d.amount is number && d.amount > 0 && d.amount < 100000000
+        && d.accountId is string
+        && d.accountName is string && d.accountName.size() > 0 && d.accountName.size() <= 200
+        && (!('remarks' in d) || (d.remarks is string && d.remarks.size() <= 500));
+    }
+
+    function validLedgerAccount(d) {
+      return d.keys().hasOnly(['userId', 'name', 'category', 'createdAt'])
+        && d.userId is string
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 200
+        && d.category in ['customer', 'supplier', 'bank', 'other'];
+    }
+
+    match /transactions/{docId} {
+      allow read: if owns(resource.data);
+      allow create: if owns(request.resource.data) && validTransaction(request.resource.data);
+      allow update: if owns(resource.data) && owns(request.resource.data) && validTransaction(request.resource.data);
+      allow delete: if owns(resource.data);
+    }
+
+    match /ledgerAccounts/{docId} {
+      allow read: if owns(resource.data);
+      allow create: if owns(request.resource.data) && validLedgerAccount(request.resource.data);
+      allow update: if owns(resource.data) && owns(request.resource.data) && validLedgerAccount(request.resource.data);
+      allow delete: if owns(resource.data);
+    }
+
+    // Anything not listed above is denied by default.
+  }
+}
