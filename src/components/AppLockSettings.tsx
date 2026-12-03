@@ -22,6 +22,7 @@ import { Palette } from '../theme/colors';
 import { useTheme } from '../theme/ThemeContext';
 import PinPad from './PinPad';
 import DeleteAccountModal from './DeleteAccountModal';
+import ProfileModal from './ProfileModal';
 import StatusBanner from './StatusBanner';
 
 interface Props {
@@ -53,6 +54,7 @@ export default function AppLockSettings({ visible, onClose }: Props) {
   const [pinSaved, setPinSaved] = useState(false);
   const busyRef = useRef(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
 
   useEffect(() => {
     if (visible) hasPin().then(setPinSaved);
@@ -265,10 +267,16 @@ export default function AppLockSettings({ visible, onClose }: Props) {
           )}
 
           {!inPinFlow && (
-            <TouchableOpacity style={styles.dangerButton} onPress={() => setShowDelete(true)} accessibilityRole="button">
-              <Text style={styles.dangerText}>Delete my account</Text>
-            </TouchableOpacity>
+            <>
+              <TouchableOpacity style={styles.secondaryButton} onPress={() => setShowProfile(true)} accessibilityRole="button">
+                <Text style={styles.secondaryText}>Edit profile</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.dangerButton} onPress={() => setShowDelete(true)} accessibilityRole="button">
+                <Text style={styles.dangerText}>Delete my account</Text>
+              </TouchableOpacity>
+            </>
           )}
+          <ProfileModal visible={showProfile} onClose={() => setShowProfile(false)} />
           <DeleteAccountModal visible={showDelete} onClose={() => setShowDelete(false)} />
 
           {inPinFlow && (

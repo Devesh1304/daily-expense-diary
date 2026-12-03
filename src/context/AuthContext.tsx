@@ -9,6 +9,7 @@ import {
   onAuthStateChanged,
   reload,
   sendEmailVerification,
+  updatePassword,
   updateProfile,
   User,
 } from 'firebase/auth';
@@ -40,6 +41,8 @@ interface AuthContextType {
   resendVerification: () => Promise<void>;
   refreshUser: () => Promise<void>;
   deleteAccount: (password: string) => Promise<void>;
+  updateName: (name: string) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -84,6 +87,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await sendEmailVerification(auth.currentUser);
   }
 
+  async function updateName(name: string) {
+    const current = auth.currentUser;
+    if (!current) throw new Error('Not signed in');
+    await updateProfile(current, { displayName: name.trim() });
+    setUser(freshCopy(current));
+  }
+
+  // Re-checks the current password before changing it, the same as account deletion.
+  async function changePassword(currentPassword: string, newPassword: string) {
+    const current = auth.currentUser;
+    if (!current || !current.email) throw new Error('Not signed in');
+    await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, currentPassword));
+    await updatePassword(current, newPassword);
+  }
+
   // Permanently deletes the signed-in account and its data. Re-checks the password first,
   // because Firebase only allows account deletion shortly after a sign-in.
   // Data is removed before the login: if the login deletion then fails, the user can sign in
@@ -105,7 +123,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, authLoading, signUp, signIn, signOut, resendVerification, refreshUser, deleteAccount }}
+      value={{
+        user,
+        authLoading,
+        signUp,
+        signIn,
+        signOut,
+        resendVerification,
+        refreshUser,
+        deleteAccount,
+        updateName,
+        changePassword,
+      }}
     >
       {children}
     </AuthContext.Provider>
